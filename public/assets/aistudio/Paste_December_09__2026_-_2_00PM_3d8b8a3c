@@ -1,0 +1,345 @@
+CHALO GHOOMNE AI
+Developer Master Specification
+CRM · Visa Management · Flight Booking · Travel Operations · Accounting
+Version 1.2 | 09 December 2026 | Web-first Multi-Tenant SaaS
+DOCUMENT STATUS  Revised developer specification based on the uploaded Version 1.1 workflow and the subsequent review. Intended to replace Version 1.1 as the working build baseline after product-owner approval.
+
+PROJECT BASELINE  India-first, web-first SaaS; six-month target; maximum initial budget ₹5 lakh, milestone-gated; Android Phase 2. Existing technology context: React/Next.js, MongoDB and Vercel. Developers must audit the existing codebase before final technical design.
+
+CORE PRINCIPLE  Keep sales, visa/booking, flight servicing, trip delivery and finance as linked but separate workflows. Do not force all activities into one status field or one mixed wallet.
+
+Document control
+Field	Value
+Product	Chalo Ghoomne AI
+Document	Developer Master Specification – CRM, Visa, Flight & Accounting
+Version	1.2
+Supersedes	Version 1.1 as proposed working build baseline, subject to approval
+Audience	Product owner, frontend/backend developers, QA
+Business models	SaaS subscription; prepaid usage wallet; enterprise/white-label
+
+Contents
+•	1. Product objectives and scope
+•	2. Architecture and design principles
+•	3. User roles and permissions
+•	4. Functional modules
+•	5. End-to-end workflows
+•	6. Flight booking workflow
+•	7. Financial architecture and wallet separation
+•	8. Data model
+•	9. Integrations and AI controls
+•	10. Security and non-functional requirements
+•	11. Delivery roadmap
+•	12. Acceptance criteria
+•	13. Developer deliverables and decisions
+
+ 1. Product objectives and scope
+Chalo Ghoomne AI is a multi-tenant travel-agency CRM and operations platform. Each agency should manage enquiries, customers, quotations, bookings, visa cases, documents, flight transactions, suppliers, trip delivery and financial records in one workspace.
+1.1 Objectives
+•	Capture leads from website/API, WhatsApp, email, walk-ins, partner referrals and manual entry.
+•	Maintain reusable customer, family and corporate traveller profiles.
+•	Make visa case management and document operations core capabilities.
+•	Support manual flight booking and PNR entry in MVP; add live flight API only after provider selection and onboarding.
+•	Provide quotations, agency markup, customer payment tracking, invoices and financial reports.
+•	Monetise through SaaS subscription, prepaid usage wallet and enterprise/white-label plans.
+1.2 Scope boundaries
+MVP / initial scope	Deferred or conditional
+Core CRM, customer/traveller profiles, lead pipeline, tasks and follow-ups.	Android app; live flight search and automated ticket issuance.
+Visa cases, configurable checklists, document upload/review, OCR assistance and Photo Studio workflow.	Automatic visa submission, eligibility determination or visa outcome decision.
+Quotation generation, agency markup, manual flight itinerary/PNR, booking records.	Live PNR hold/ticketing until API provider and commercial approval.
+Separate usage wallet, flight ledger, customer payment records, basic invoices/refunds.	Advanced accounting integrations and complex enterprise customisation.
+
+SCOPE CONTROL  Six months and ₹5 lakh are targets, not guaranteed delivery estimates. Developers must estimate each milestone after auditing the current codebase. Paid API costs, provider onboarding and transaction float must be separately identified.
+
+2. Architecture and design principles
+Layer	Responsibilities
+Tenant workspace	Agency profile, branding, users, leads, customers, quotations, bookings, visa cases, documents, suppliers and reports.
+Business modules	CRM; quotation; booking; visa/document operations; flight servicing; trip management; supplier management; finance; retention.
+AI and automation	OCR, document extraction, photo processing, itinerary/message drafts, lead scoring and reminders.
+Integration layer	Agency websites, WhatsApp Business Platform, email, payment gateway and approved flight/supplier APIs.
+Shared SaaS foundation	Authentication, tenant isolation, RBAC, subscriptions, usage metering, ledgers, audit, storage and notifications.
+
+2.1 Existing technology context
+•	Current context supplied: React/Next.js frontend, MongoDB database, Vercel hosting, existing public website and custom dashboard.
+•	Audit the current source repository, database collections, authentication, deployment and dashboard before proposing a rewrite.
+•	Reuse existing working components where safe; document migrations and breaking changes.
+•	Use modular services/adapters so flight, WhatsApp, OCR and payment providers can be changed without rewriting core CRM.
+•	Maintain separate development, staging and production environments.
+3. User roles and permissions
+Role	Expected access
+Platform Super Admin	Manage tenants, plans, global settings, integrations and platform audit. Support access to tenant data must be restricted and logged.
+Agency Owner/Admin	Manage agency profile, staff, roles, integrations, customers, leads, quotations, bookings, cases, suppliers, finance and reports.
+Manager/Team Lead	View team pipeline, assign leads, monitor tasks, approve permitted discounts and view reports.
+Sales Executive	Manage assigned leads/customers, communication, quotations and follow-ups.
+Visa/Operations Executive	Manage assigned bookings, documents, visa cases, appointments, deadlines and trip tasks.
+Accounts Executive	Manage permitted receipts, invoices, expenses, supplier payables, credit notes and refunds.
+Read-only/Auditor	View permitted records and audit history; no write/delete permissions.
+
+MANDATORY TENANT RULE  Every tenant-owned record must be scoped to an agency. Backend checks are mandatory on every read/write. Frontend hiding alone is not security.
+
+4. Functional modules
+4.1 Lead Capture & CRM
+•	Capture website/API, WhatsApp, email, partner, social (when integrated), walk-in and manual leads.
+•	Store source, campaign, received time, contact, service interest and enquiry details.
+•	Detect possible duplicates using configurable phone/email matching; authorised merge must preserve history.
+•	Maintain lead owner, priority, SLA, next action and lost reason.
+•	Support customer profiles linked to multiple family/corporate travellers; restrict sensitive passport data.
+4.2 Qualification, Assignment & Follow-ups
+•	Capture service, destination, travel dates, traveller count, nationality/passport issuing country, budget and urgency.
+•	Support manual and rule-based assignment by service, destination, team or workload.
+•	Provide tasks, reminders, overdue alerts, call/email/WhatsApp history, notes and templates.
+•	AI may suggest lead score/next action; staff can review and override.
+•	Track communication preferences and opt-out status.
+4.3 Quotation & AI Travel Assistant
+•	Create quotes for visa, flights, hotels, domestic/international holidays, Umrah, transfers and configured services.
+•	Store supplier/base cost, markup, service fee, taxes/fees, discount, selling price and margin separately.
+•	Support quotation versions, expiry, terms, agency branding and PDF export.
+•	AI may draft itinerary and combined Flight + Hotel + Visa proposal; staff must verify price, availability and content.
+•	Track sent, revised, accepted, rejected and expired states.
+4.4 Booking & Customer Delivery
+•	Convert accepted quote into booking and retain quotation ID/version.
+•	Create booking reference, service lines, travellers, owner, dates, payment schedule and operational tasks.
+•	Attach approved e-ticket, hotel voucher, visa documents, receipts and itinerary to correct booking/traveller.
+•	Track delivery by WhatsApp/email/manual handover and acknowledgement where supported.
+•	Support amendment, cancellation and refund workflows.
+4.5 Visa Case Management
+•	Create separate visa case per traveller, linked to booking where applicable.
+•	Store destination, visa type, application route, appointment, reference, travel date and case owner.
+•	Provide configurable, versioned country/visa-type checklists maintained by authorised staff.
+•	Track Enquiry, Documents Pending, Under Review, Ready for Submission, Appointment, Submitted, Under Processing, Decision Received, Passport Returned and Closed.
+•	Record approval/rejection/additional-document outcome as an external decision; CRM does not make the decision.
+•	Support deadlines, appointment calendar, fee tracking, passport collection/return and notes.
+4.6 Document AI & Visa Photo Studio
+•	Upload PDF/JPG/PNG with validation, preview and secure storage.
+•	OCR extracts fields with confidence indicators; staff verify name, passport number, DOB and expiry.
+•	Support missing-document checklist and requests.
+•	Retain original; create processed versions with version history.
+•	Photo Studio supports configured country/visa presets for crop, dimensions and background/light changes where technically supported.
+•	Show preview and require human approval before final download; store preset version. Do not guarantee embassy acceptance.
+4.7 Flight Booking & Ticketing
+•	MVP: manual itinerary/fare entry, passenger details, manual PNR, e-ticket attachment, markup/service fee and customer quote.
+•	Support one-way, round-trip and multi-city data structures.
+•	Store airline, route, dates/times, cabin, baggage, fare rules, refundability, net fare, markup, fee, taxes, selling price and currency when available.
+•	Prefill passenger details from traveller profile but require confirmation.
+•	Live search, fare revalidation, PNR hold and instant ticketing are Phase 2 and depend on provider support/approval.
+•	Prevent duplicate ticket requests; log provider reference, user, time and result.
+4.8 Trip Management
+•	Manage flight, hotel, transfer, tour/activity, insurance and other service components.
+•	Store supplier confirmation, PNR/ticket, vouchers, dates and service status.
+•	Track Pre-Trip, Travel Ready, Departed, In Progress, Returned and Completed.
+•	Log in-trip support requests and resolution.
+•	Trigger post-trip feedback and retention tasks.
+4.9 Supplier & Vendor Management
+•	Maintain flight consolidators, hotels, DMCs, visa providers, transport, tour and insurance suppliers.
+•	Store contacts, service category, currency, terms and notes.
+•	Link supplier cost, confirmation, due date, payable and cancellation terms to booking service lines.
+•	Track supplier payments, refunds and credit notes; report booking-wise costs and margin.
+4.10 Finance, Invoices & Accounting
+•	Maintain receipts, payment allocations, invoices, expenses, supplier payables, credit notes and refunds.
+•	Separate customer selling price, supplier cost, markup, service fee, taxes and discount.
+•	Support partial/full payments and outstanding balance.
+•	Provide booking-wise and period-wise revenue, cost and gross margin.
+•	Posted financial adjustments must be traceable; do not silently overwrite entries.
+•	Accountant must validate GST, tax, invoice and credit-note rules before production.
+4.11 Subscription, Usage & Super Admin
+•	Support subscription plans, tenant activation/suspension, limits and billing status.
+•	Meter WhatsApp, OCR, AI Photo Studio and other platform services by tenant.
+•	Support prepaid credits with top-up, debit, reversal, adjustment and approved expiry/refund rules.
+•	Super Admin configures plan limits/provider markups and usage reports; tenant users cannot directly edit ledger balances.
+4.12 Marketing & Retention
+•	Support feedback, referrals, repeat-trip follow-ups and reactivation.
+•	Provide configurable birthday/anniversary and passport/visa expiry reminders where relevant.
+•	Respect opt-out and applicable channel/privacy rules.
+5. End-to-end workflows
+Stage	Included work	Output
+1. Intake & CRM	Lead capture, duplicate check, assignment, customer/family/corporate traveller profiles, pipeline and follow-ups.	Qualified opportunity with owner and next action.
+2. Quote & Approval	Supplier/fare inputs, itinerary, markup/fee, quote versions, customer acceptance and payment terms.	Accepted quotation or recorded lost/declined outcome.
+3. Booking, Visa & Operations	Booking, visa cases, document AI, checklists, manual flight entry, supplier confirmation, trip preparation and delivery.	Operationally managed booking with traveller-linked records.
+4. Finance, Retention & Admin	Invoices, receipts, usage wallet, flight ledger, refunds, supplier payables, reports and subscriptions.	Reconciled financial records and completed service.
+
+Quotation and customer acceptance must precede ticket issuance. Finance remains linked to the booking but must not be treated as a later-only step.
+5.1 Separate status pipelines
+Pipeline	Suggested statuses
+Lead/Sales	New → Attempting Contact → Contacted → Qualified → Planning → Quote Drafted → Quote Sent → Negotiation → Won/Lost
+Quotation	Draft → Sent → Revised → Accepted/Rejected/Expired
+Booking	Created → Awaiting Payment/Approval → Confirmed → In Service → Completed/Cancelled
+Visa Case	Enquiry → Documents Pending → Under Review → Ready for Submission → Appointment → Submitted → Under Processing → Decision Received → Passport Returned → Closed
+Payment	Unpaid → Partially Paid → Paid; separate Failed, Reversed, Refund Pending and Refunded states
+Flight service	Draft → Quoted → Customer Accepted → Fare Revalidated (provider-dependent) → PNR Held/Manual PNR → Ticketed → Changed/Cancelled/Refund Processing → Closed
+Trip	Pre-Trip → Travel Ready → Departed → In Progress → Returned → Completed → Feedback/Retention
+
+STATUS RULE  A lead may be Won while booking payment is pending; visa may be processing while flight is ticketed. Keep status fields independent.
+
+6. Flight booking and ticketing workflow
+Step	System behaviour / controls
+1. Search or enter itinerary	MVP: manual itinerary/fare entry. Phase 2: live API. Support one-way, round-trip and multi-city.
+2. Fare details	Capture airline, route, dates/times, cabin, baggage, refundability, fare rules, net fare and fare source/time.
+3. Markup & fee	Apply agency fixed/percentage markup and service fee. Store net cost and customer selling price separately.
+4. Customer quotation	Generate flight-only or combined Flight + Hotel + Visa quote; track version, expiry and acceptance.
+5. Acceptance & payment	Record acceptance and required advance/payment or approved credit. Payment status must derive from payment records.
+6. Fare revalidation	Before live ticketing, revalidate fare/availability through provider. If price changes, seek customer approval.
+7. PNR hold/manual PNR	MVP: staff enters PNR and uploads proof. Phase 2: provider hold only if API supports it; store expiry.
+8. Ticket issuance	MVP: staff records ticket details and attaches e-ticket. Phase 2: provider ticketing with idempotency and provider reference.
+9. Invoice & ledger	Record customer invoice/receipt and flight transaction values: net fare, markup, fee, tax and payment references.
+10. Changes/refunds	Track cancellation, reschedule, airline penalty, agency fee, credit note, airline refund and customer refund separately.
+
+6.1 Required flight fields
+•	Booking, tenant, customer, traveller/passenger IDs and booking owner.
+•	Trip type, origin/destination, segment sequence, airline/flight number, departure/arrival date-times and timezones.
+•	Cabin, baggage, fare basis/rules, refundability and change conditions where available.
+•	Net fare, markup, service fee, taxes/charges, discount, customer total and currency.
+•	PNR, ticket number, ticket status, provider reference, issue timestamp and hold expiry where applicable.
+•	Attachments for itinerary, PNR proof, e-ticket, invoice and cancellation/refund documents.
+7. Financial architecture and wallet separation
+CRITICAL  Do not implement one mixed wallet for platform usage, flight settlement and customer money. Maintain separate ledgers and reconciliation.
+
+Account / ledger	Purpose	Examples
+A. Platform Usage Wallet	Prepaid credits for Chalo Ghoomne AI metered services.	Top-up, WhatsApp/OCR/photo debit, reversal, adjustment and approved expiry.
+B. Flight Booking Ledger	Records flight transaction economics and provider/supplier settlement.	Net fare, markup, service fee, taxes, customer collection, supplier payable, penalty, airline refund and credit note.
+C. Agency Customer Accounts	Tracks customer money received and amounts due for a booking.	Advance, partial/full payment, outstanding balance, refund payable and refund paid.
+
+7.1 Ledger rules
+•	Every posted transaction is append-only/immutable; corrections use reversal/adjustment entries.
+•	Each entry includes tenant, transaction ID, ledger type, related booking/service, amount, currency, entry type, timestamp, actor and external reference.
+•	Use idempotency keys and unique provider references to prevent duplicate payment/webhook processing.
+•	Do not debit platform usage wallet for flight fare unless a separately approved commercial model explicitly defines a platform charge; never confuse it with customer or airline funds.
+•	Show gross sale, supplier cost, taxes/fees, agency margin, received amount and refunded amount separately.
+•	Support multi-currency if required; accountant validates GST and invoice rules.
+7.2 Illustrative usage wallet example
+Transaction	Amount	Balance
+Opening prepaid credit	₹5,000	₹5,000
+WhatsApp usage	-₹100	₹4,900
+Document AI	-₹200	₹4,700
+Photo Studio	-₹100	₹4,600
+
+Flight booking value, customer advance and airline/provider settlement are recorded in separate booking/customer/flight records.
+8. Data model and relationships
+This is a logical entity list, not a final MongoDB schema. Developers must inspect existing collections and produce detailed schemas, indexes, validation and migration plan.
+Entity	Key fields / relationships
+Tenant/Agency	tenantId, agency profile, branding, settings, subscription, status.
+User/Role/Permission	tenantId, identity, role, permission keys, active status.
+Lead	tenantId, source/campaign, contact, requirements, owner, stage, lost reason.
+Customer/Traveller	tenantId, customerId, contact/profile and restricted identity/passport data.
+Activity/Task	tenantId, linked entity, type, owner, due date, status, channel.
+Quotation	tenantId, customerId, leadId, version, line items, cost, markup, fee, tax, discount, total.
+Booking	tenantId, customerId, quote/version, bookingRef, travellers, service lines, status.
+VisaCase	tenantId, bookingId, travellerId, destination, visa type, checklist, milestones, outcome.
+Document	tenantId, linked record, type, secure file key, version, review status, expiry.
+FlightService	tenantId, bookingId, passenger IDs, segments, fare, markup, PNR and ticket/provider refs.
+Payment/Receipt	tenantId, bookingId, amount, currency, method, external ref, allocation and status.
+LedgerEntry	tenantId, ledger type, transaction type, amount, currency, related entity, idempotency key, actor.
+Invoice/CreditNote/Refund	tenantId, booking/customer/supplier, totals, tax, status, dates and references.
+Supplier/SupplierService	tenantId, supplier profile, booking service, cost, confirmation and payable status.
+Trip	tenantId, bookingId, dates, itinerary, components and milestones.
+IntegrationConfig	tenantId, provider, encrypted secret reference, webhook settings, enabled status.
+AutomationRule/AuditLog	tenantId, trigger/action/version; actor/action/entity/before-after/timestamp.
+
+8.1 Data implementation rules
+•	Every tenant-owned record includes tenantId and is queried through tenant-scoped services.
+•	Use createdAt, updatedAt, createdBy and updatedBy where appropriate.
+•	Operational records may be archived; financial ledger and audit records must not be hard-deleted through normal UI.
+•	Index tenantId with common filters: status, owner, createdAt, dueAt, bookingRef, customer contact and provider reference.
+•	Store documents in secure object/file storage; keep metadata and storage keys in MongoDB.
+•	Store timestamps consistently and preserve timezone for flights and appointments.
+9. Integrations and AI controls
+Integration	MVP approach	Later / conditions
+Agency website	Lead form/API with tenant mapping and spam protection.	Optional website/CRM portal connection.
+WhatsApp	Select provider; approved templates and basic message workflow.	Inbound/outbound automation, webhooks and usage metering.
+Email	Send quotes, invoices and reminders.	Inbound email linking and advanced tracking.
+Payment gateway	Manual payment entry may be used with reference/receipt.	Gateway checkout, signed webhooks, refunds and reconciliation.
+OCR/AI	Extraction with confidence and human review; AI drafts only.	Provider optimisation and usage metering.
+Flight API	Manual itinerary/fare/PNR in MVP.	TBO/Amadeus/TripJack or selected provider after due diligence.
+Supplier APIs	Manual supplier confirmation in MVP.	Live inventory/booking after API contract and business case.
+
+9.1 AI safeguards
+•	AI is advisory. Human review is required for document extraction, itineraries, quotes, photo output and customer messages.
+•	No automatic visa submission, approval/rejection, legal eligibility claim or guarantee of outcome.
+•	No AI-only refund approval, ticket issuance or financial commitment.
+•	AI output is a draft until approved by authorised staff.
+•	Log AI operation, tenant, requesting user, linked record and approval state.
+•	Minimise personal data sent to AI providers and review provider data-processing terms.
+10. Security and non-functional requirements
+•	Enforce tenant isolation at API and database service layers; test cross-tenant access.
+•	Use RBAC for financial, passport, document, export, admin and support functions.
+•	Encrypt data in transit and use managed encryption at rest for database and file storage.
+•	Keep secrets server-side; never expose provider keys in frontend bundles.
+•	Use secure expiring document links, file validation and access controls.
+•	Audit access/changes for identity documents, finance, permissions, exports, refunds and ticketing.
+•	Use background jobs for OCR, PDFs, notifications and integrations with retries/failure handling.
+•	Paginate/filter large lists; provide loading, empty, success and error states.
+•	Maintain staging/production, backups and tested restore process.
+•	Responsive web experience; Android is a later phase.
+11. Delivery roadmap and scope gates
+Milestone	Target window	Scope / exit criteria
+M0 – Technical audit	Weeks 1–2	Inspect repo, dashboard, MongoDB, auth, hosting and integrations; deliver architecture, tenant design, migration plan and estimates.
+M1 – Core CRM	Months 1–2	Tenant setup, login, roles, leads, customer/traveller profiles, pipeline, tasks, timeline and follow-ups.
+M2 – Quote & booking	Months 2–3	Quotation versions/PDF, markup/fees, customer acceptance, booking conversion and basic payment records.
+M3 – Visa & Document AI	Months 3–4	Visa cases, country checklists, document upload/review, OCR confidence, photo workflow, appointments and reminders.
+M4 – Manual flight & finance	Months 4–5	Manual flight/PNR, e-ticket attachment, usage wallet, flight ledger, customer accounts, invoice/refund records and supplier directory.
+M5 – Integrations, QA & launch	Months 5–6	Selected WhatsApp/payment integrations, automation/reports, security tests, bug fixes, staging acceptance and production rollout.
+
+PHASE 2  Live flight search/ticketing, Android, advanced supplier APIs and advanced accounting integrations should be estimated separately and scheduled only after provider access, commercial terms and MVP stability are confirmed.
+
+12. Acceptance criteria and QA
+Test area	Acceptance requirement
+Tenant isolation	Two agencies cannot read/update/export each other's records through UI or direct API.
+Lead lifecycle	Create, assign, qualify, follow up, quote, mark Won/Lost and preserve activity history.
+Duplicate handling	Possible duplicate warning; authorised merge preserves links and history.
+Quotation	Cost, markup, fee, tax, discount and total calculate correctly; versions retained.
+Booking conversion	Accepted quote converts with customer, travellers, service lines and quote version linked.
+Visa case	Separate case per traveller; document request/review, milestones and external decision recorded.
+OCR/Photo Studio	Confidence shown; staff can correct; original and processed versions retained; final requires approval.
+Manual flight	Record itinerary, passenger, PNR, ticket attachment and fare; prevent duplicate actions where applicable.
+Wallet separation	Usage wallet debit does not change flight/customer ledgers; ledgers reconcile independently.
+Payments/refunds	Partial/full payment, reversal, cancellation, credit note and refund reconcile.
+Supplier costs	Supplier service and cost link to booking; margin report uses correct cost basis.
+Audit	Sensitive document, financial, permission, ticketing and refund actions record actor/time.
+AI safeguards	AI output remains draft until human approval; no autonomous visa/refund decision.
+Responsive UI	Core journeys work on supported desktop and mobile browser sizes.
+
+12.1 Definition of done
+•	Requirement is implemented and demonstrated in staging.
+•	Backend validation, tenant isolation and permissions are complete.
+•	Persistence, audit and error handling are verified.
+•	Automated tests and manual QA evidence are recorded.
+•	Documentation and known limitations are updated.
+•	Product owner signs off before production release.
+13. Developer deliverables and decisions
+13.1 Deliverables required
+•	Current-state technical audit of existing app and database.
+•	Updated architecture diagram and module dependency map.
+•	Screen list, navigation map and role-wise wireframes.
+•	MongoDB schemas, indexes, references and migration scripts.
+•	API catalogue with request/response examples and permission rules.
+•	Status transition matrix and automation trigger/action catalogue.
+•	Third-party integration list, provider dependencies, costs and risks.
+•	Milestone-wise task allocation, estimates, owners and demo dates.
+•	Unit, integration, end-to-end, tenant-isolation and security test plan.
+•	Staging deployment, environment/secret inventory, backup and rollback instructions.
+•	Admin/user guide and handover of source code, credentials and deployment ownership.
+13.2 Product-owner decisions before implementation
+Decision	Clarification required
+Flight API	Compare onboarding, credit/settlement, API coverage, ticketing, cancellation/refund support and commercial terms before selecting provider.
+WhatsApp provider	Confirm official API route, onboarding, template ownership, message costs and opt-out handling.
+Payment gateway	Select provider, methods/currencies, webhook and refund process.
+Usage wallet rules	Confirm credit purchase, usage rates, taxes, expiry, refunds, reversals, negative balance and top-up rules.
+₹499 subscription	Define users, storage, leads, AI/WhatsApp allowance, add-ons and overage charges.
+Visa checklist governance	Decide global vs agency templates, reviewer, versioning and update process.
+Photo preset governance	Confirm authoritative source and review/update process for country/visa specifications.
+GST/accounting	Accountant to approve tax treatment, invoice fields, credit notes and refund policy.
+Privacy/retention	Approve consent, retention, deletion, export, access and incident response policy.
+
+13.3 Recommended primary navigation
+Navigation	Screens
+Dashboard	My tasks, team overview, deadlines, pipeline and alerts.
+CRM	Leads, customers, travellers, timeline, tasks and follow-ups.
+Quotations & Bookings	Quote builder, quote history, bookings and customer delivery.
+Visa & Documents	Visa cases, checklist templates, document centre, appointments and tracking.
+Flights	Manual flight entry, PNR/ticket records; future live search and changes/refunds.
+Travel Operations	Trip board, vouchers, suppliers, pre-trip and in-trip support.
+Finance	Customer payments, invoices, usage wallet, flight ledger, expenses, refunds and reports.
+Suppliers	Directory, service confirmations, payables.
+Reports	Sales, conversion, visa ageing, flight sales, finance and staff performance.
+Settings/Super Admin	Agency profile, roles, integrations, automation, subscriptions, plans and audit.
+
+FINAL BUILD INSTRUCTION  Use Version 1.2 as the proposed master development baseline after product-owner sign-off. Before each milestone, convert requirements into tickets with screen/API/database scope, owner, estimate, test cases and acceptance criteria. Do not start live flight API integration or combine wallet balances without separate written approval.
+

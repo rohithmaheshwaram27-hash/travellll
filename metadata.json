@@ -1,0 +1,8 @@
+{
+  "name": "Chalo Ghoomne AI",
+  "description": "Multi-tenant Travel Agency CRM, 9-Service Operations, Human-in-the-Loop Document AI, and Traventry-Grade Accounting platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
